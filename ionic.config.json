@@ -1,0 +1,7 @@
+{
+  "name": "start-easy",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}
