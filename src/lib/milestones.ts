@@ -59,6 +59,8 @@ export interface Milestone {
   secondsAway: number
   date: Date
   tier: Tier
+  /** Recorded silently while the page was in night mode. */
+  night?: boolean
 }
 
 const MAX_YEARS = 120

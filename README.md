@@ -18,7 +18,8 @@ counter, a clock-face brand mark, a postmark-style countdown to the next surpris
 certificate with a rotating seal when a milestone fires. Light theme only.
 
 Numbers are shown short by default (956M, 2.76Q) with a Short / Exact switch in the masthead.
-The hero heartbeat count always shows every digit so you can watch it tick.
+The hero heartbeat count always shows every digit so you can watch it tick. Light theme only,
+with a darker paper tone at night.
 
 ## Stack
 
@@ -34,6 +35,38 @@ npm run dev
 ```
 
 Build for production with `npm run build`; the output is in `dist/`.
+
+## Three layers
+
+- **Layer 0, the counters.** The bare numbers, their labels, the facts, the surprises. Day mode.
+- **Layer 1, the line.** One short neutral sentence under the hero count, changing every four
+  minutes, never on a tick (`src/data/lines.ts`). No author, no emphasis. A margin note.
+- **Layer 2, the door.** A small text link at the very bottom, "Others have noticed this
+  before". It opens a plain overlay with four short passages and one-line attributions
+  (`src/data/door.ts`). Nothing else. It does not animate and it does not push.
+
+## Day and night
+
+- **Day** (sunrise to sunset): everything above. Confetti, tiers, facts, comparisons, copy card.
+- **Sunset** (once a day, within a minute of sunset, only if the tab is open): the paper darkens
+  for two seconds, every counter freezes, a short pause, then the counters refill to the live
+  value and carry on. No sound, no text, no confetti. If the tab was closed at sunset, nothing
+  happens on next open. Append `?demo=sunset` to the URL to see it on load.
+- **Night** (sunset to sunrise): lamp-lit paper. Only the hero count, the three plates, the line,
+  and a "show everything" link for the rest. No facts, no comparisons, no surprises. Milestones
+  that fall at night are recorded silently and show up next morning under "Already behind you"
+  tagged "happened at night".
+- Sunset and sunrise come from the device clock and, if you tap "use real sunset for my
+  location" in the footer, from your position (`src/lib/sun.ts`). Otherwise 6:30 AM and 6:30 PM.
+- The sun/moon button in the masthead switches modes by hand. Tapping it again returns to the
+  clock.
+
+## Breath
+
+The breaths plate is the only thing on the page that moves besides the numbers: a slow rise
+and fall on an eight second cycle. "Hold your breath" freezes the breaths counter and starts a
+thin timer while the heartbeat count keeps going. Tap again, or wait ninety seconds, and the
+counter resumes with a one-line caption for ten seconds.
 
 ## How the surprises work
 

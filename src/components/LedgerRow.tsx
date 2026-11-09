@@ -18,7 +18,7 @@ export function LedgerRow({ counter, value, today, compact }: Props) {
     text.length <= 7 ? 'short' : text.length <= 12 ? '' : text.length <= 17 ? 'long' : 'longer'
   return (
     <li className="row" style={style}>
-      <Icon id={counter.id} size={26} className={counter.motion ?? ''} />
+      <Icon id={counter.id} size={26} />
       <div className="row-text">
         <h3 className="caps">{counter.label}</h3>
         <p className="blurb">{counter.blurb}</p>

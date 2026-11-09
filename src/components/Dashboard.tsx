@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { COUNTERS, type BodyCounter } from '../data/body'
+import { useDayPhase } from '../hooks/useDayPhase'
 import { useNow } from '../hooks/useNow'
 import {
   countdown,
@@ -16,10 +17,22 @@ import {
   surpriseStep,
   tierOf,
   upcomingMilestones,
+  type Milestone,
 } from '../lib/milestones'
-import { loadCompact, saveCompact } from '../lib/storage'
+import {
+  loadCompact,
+  loadNightLog,
+  loadSunsetDone,
+  saveCompact,
+  saveNightLog,
+  saveSunsetDone,
+  type NightEntry,
+} from '../lib/storage'
+import { dayKey } from '../lib/sun'
+import { Door } from './Door'
 import { Icon } from './icons'
 import { LedgerRow } from './LedgerRow'
+import { MarginLine } from './MarginLine'
 import { Masthead } from './Masthead'
 import { Plate } from './Plate'
 import { SurpriseOverlay, type SurpriseEvent } from './SurpriseOverlay'
@@ -31,11 +44,36 @@ interface Props {
 }
 
 const HERO_ID = 'heartbeats'
-const PLATE_IDS = ['breaths', 'blinks', 'redcells']
+const BREATH_ID = 'breaths'
+const PLATE_IDS = [BREATH_ID, 'blinks', 'redcells']
 const HERO = COUNTERS.find((c) => c.id === HERO_ID)!
+const BREATH = COUNTERS.find((c) => c.id === BREATH_ID)!
 const PLATES = PLATE_IDS.map((id) => COUNTERS.find((c) => c.id === id)!)
 const LEDGER = COUNTERS.filter((c) => c.id !== HERO_ID && !PLATE_IDS.includes(c.id))
 const SURPRISE_COUNTERS = COUNTERS.filter((c) => c.kind === 'count')
+
+// The sunset moment: dim and freeze, a short pause, then refill to the live value.
+const DIM_MS = 2000
+const PAUSE_MS = 700
+const REFILL_MS = 1600
+const MOMENT_MS = DIM_MS + PAUSE_MS + REFILL_MS
+
+const HOLD_MAX_MS = 90_000
+const NOTE_MS = 10_000
+const HOLD_NOTE = 'Your heart did not stop. You did not ask it to keep going.'
+
+const easeOut = (t: number) => 1 - (1 - t) ** 3
+
+interface Moment {
+  start: number
+  freezeAt: number
+}
+
+interface Hold {
+  since: number
+  frozen: number
+  frozenToday: number
+}
 
 function pickFact(c: BodyCounter): string {
   return c.facts[Math.floor(Math.random() * c.facts.length)]
@@ -47,16 +85,79 @@ function startOfToday(now: number): number {
   return d.getTime()
 }
 
+function formatTime(d: Date): string {
+  return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+}
+
 export function Dashboard({ birth, onReset }: Props) {
   const now = useNow()
-  const secondsAlive = Math.max(0, (now - birth.getTime()) / 1000)
-  const secondsToday = Math.min(secondsAlive, (now - startOfToday(now)) / 1000)
+  const second = Math.floor(now / 1000)
+  const day = useDayPhase(now)
+  const night = day.phase === 'night'
+  const nightRef = useRef(night)
+  nightRef.current = night
+
+  /* ---- Sunset moment ---------------------------------------------------- */
+
+  const [moment, setMoment] = useState<Moment | null>(null)
+  const mountedAt = useRef(now)
+  const demo = useRef(new URLSearchParams(window.location.search).get('demo'))
+  const [queue, setQueue] = useState<SurpriseEvent[]>([])
+
+  useEffect(() => {
+    if (moment) return
+    const sunset = day.auto.sunset.getTime()
+    const key = dayKey(now)
+    const due =
+      now >= sunset &&
+      now < sunset + 60_000 &&
+      loadSunsetDone() !== key &&
+      document.visibilityState === 'visible'
+    const demoDue = demo.current === 'sunset' && now - mountedAt.current > 1500
+    if (due || demoDue) {
+      demo.current = null
+      if (due) saveSunsetDone(key)
+      setQueue([])
+      setMoment({ start: now, freezeAt: now })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [second])
+
+  useEffect(() => {
+    if (!moment) return
+    const t = setTimeout(() => setMoment(null), MOMENT_MS + 50)
+    return () => clearTimeout(t)
+  }, [moment])
+
+  let displayNow = now
+  if (moment) {
+    const elapsed = now - moment.start
+    if (elapsed < DIM_MS + PAUSE_MS) {
+      displayNow = moment.freezeAt
+    } else if (elapsed < MOMENT_MS) {
+      const p = easeOut((elapsed - DIM_MS - PAUSE_MS) / REFILL_MS)
+      displayNow = moment.freezeAt + (now - moment.freezeAt) * p
+    }
+  }
+  const dusk = moment !== null && now - moment.start < DIM_MS
+
+  useEffect(() => {
+    if (dusk) document.documentElement.dataset.dusk = '1'
+    else delete document.documentElement.dataset.dusk
+  }, [dusk])
+
+  /* ---- Values ----------------------------------------------------------- */
+
+  const secondsAlive = Math.max(0, (displayNow - birth.getTime()) / 1000)
+  const secondsToday = Math.min(secondsAlive, (displayNow - startOfToday(displayNow)) / 1000)
 
   const values = useMemo(() => {
     const out: Record<string, number> = {}
     for (const c of COUNTERS) out[c.id] = secondsAlive * c.ratePerSecond
     return out
   }, [secondsAlive])
+
+  /* ---- Surprises -------------------------------------------------------- */
 
   // Next small-surprise target per counter. Set once from the current value so
   // we never replay a lifetime of milestones on load.
@@ -69,12 +170,7 @@ export function Dashboard({ birth, onReset }: Props) {
     nextRef.current = init
   }
 
-  const [queue, setQueue] = useState<SurpriseEvent[]>([])
-  const [compact, setCompactState] = useState<boolean>(() => loadCompact())
-  const setCompact = (v: boolean) => {
-    saveCompact(v)
-    setCompactState(v)
-  }
+  const [nightLog, setNightLog] = useState<NightEntry[]>(() => loadNightLog())
 
   useEffect(() => {
     const next = nextRef.current
@@ -94,7 +190,17 @@ export function Dashboard({ birth, onReset }: Props) {
         next[c.id] = nextMultiple(v, surpriseStep(c.ratePerSecond))
       }
     }
-    if (fired.length) setQueue((q) => [...q, ...fired])
+    if (!fired.length) return
+    if (nightRef.current) {
+      // Night: record it, say nothing.
+      setNightLog((log) => {
+        const entries = [...log, ...fired.map((f) => ({ id: f.counter.id, value: f.value, at: Date.now() }))]
+        saveNightLog(entries)
+        return entries
+      })
+    } else {
+      setQueue((q) => [...q, ...fired])
+    }
   }, [values])
 
   const dismiss = useCallback(() => setQueue((q) => q.slice(1)), [])
@@ -124,25 +230,83 @@ export function Dashboard({ birth, onReset }: Props) {
     ])
   }
 
-  // Big-picture milestones only need refreshing once a second.
-  const second = Math.floor(now / 1000)
+  /* ---- Milestones ------------------------------------------------------- */
+
   const upcoming = useMemo(
     () => upcomingMilestones(COUNTERS, values, now),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [second],
   )
-  const passed = useMemo(
-    () => passedMilestones(COUNTERS, values, now),
+  const passed = useMemo(() => {
+    const cutoff = now - 30 * 86_400_000
+    const fromNight: Milestone[] = nightLog
+      .filter((e) => e.at > cutoff)
+      .flatMap((e) => {
+        const counter = COUNTERS.find((c) => c.id === e.id)
+        if (!counter) return []
+        return [
+          {
+            counter,
+            value: e.value,
+            secondsAway: -(now - e.at) / 1000,
+            date: new Date(e.at),
+            tier: tierOf(e.value),
+            night: true,
+          },
+        ]
+      })
+    return [...fromNight, ...passedMilestones(COUNTERS, values, now)]
+      .sort((a, b) => b.secondsAway - a.secondsAway)
+      .slice(0, 6)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [second],
-  )
+  }, [second, nightLog])
 
-  const days = Math.floor(secondsAlive / 86_400)
-  const rem = secondsAlive % 86_400
-  const clock = `${pad2(rem / 3600)}:${pad2((rem % 3600) / 60)}:${pad2(rem % 60)}`
-  const heroValue = values[HERO.id]
+  /* ---- Breath ----------------------------------------------------------- */
+
+  const [hold, setHold] = useState<Hold | null>(null)
+  const [noteUntil, setNoteUntil] = useState(0)
+  const release = useCallback(() => {
+    setHold(null)
+    setNoteUntil(Date.now() + NOTE_MS)
+  }, [])
+  const toggleHold = () => {
+    if (hold) {
+      release()
+      return
+    }
+    setHold({
+      since: now,
+      frozen: values[BREATH_ID],
+      frozenToday: secondsToday * BREATH.ratePerSecond,
+    })
+  }
+  useEffect(() => {
+    if (hold && now - hold.since >= HOLD_MAX_MS) release()
+  }, [now, hold, release])
+
+  const holdMs = hold ? now - hold.since : 0
+  const breathValue = hold ? hold.frozen : values[BREATH_ID]
+  const breathToday = hold ? hold.frozenToday : secondsToday * BREATH.ratePerSecond
+  const showNote = noteUntil > now
+
+  /* ---- Misc UI state ---------------------------------------------------- */
+
+  const [compact, setCompactState] = useState<boolean>(() => loadCompact())
+  const setCompact = (v: boolean) => {
+    saveCompact(v)
+    setCompactState(v)
+  }
+  const [showAll, setShowAll] = useState(false)
+  const [doorOpen, setDoorOpen] = useState(false)
+  const [locStatus, setLocStatus] = useState<'idle' | 'asking' | 'denied'>('idle')
+  const askLocation = async () => {
+    setLocStatus('asking')
+    const ok = await day.requestLocation()
+    setLocStatus(ok ? 'idle' : 'denied')
+  }
 
   const [copied, setCopied] = useState(false)
+  const days = Math.floor(secondsAlive / 86_400)
   const copyCard = async () => {
     const lines = COUNTERS.map((c) => {
       const v = values[c.id]
@@ -159,12 +323,17 @@ export function Dashboard({ birth, onReset }: Props) {
     }
   }
 
+  const rem = secondsAlive % 86_400
+  const clock = `${pad2(rem / 3600)}:${pad2((rem % 3600) / 60)}:${pad2(rem % 60)}`
+  const heroValue = values[HERO.id]
   const stampStyle = { '--c': soonest.counter.color } as CSSProperties
   const heroStyle = { '--c': HERO.color } as CSSProperties
+  const everything = !night || showAll
 
   return (
-    <main className="page">
+    <main className={`page ${night ? 'night' : ''}`}>
       <Masthead
+        still
         seconds={(now / 1000) % 60}
         right={
           <>
@@ -176,6 +345,14 @@ export function Dashboard({ birth, onReset }: Props) {
                 Exact
               </button>
             </div>
+            <button
+              className="iconbtn"
+              onClick={day.toggle}
+              title={night ? 'Day' : 'Night'}
+              aria-label={night ? 'Switch to day' : 'Switch to night'}
+            >
+              <Icon id={night ? 'photons' : 'moon'} size={18} strokeWidth={1.6} />
+            </button>
             <button className="btn ghost small" onClick={onReset}>
               Change birthday
             </button>
@@ -188,102 +365,169 @@ export function Dashboard({ birth, onReset }: Props) {
           <p className="kicker">Since {formatDateTime(birth)}</p>
           <p className="hero-num">{formatInt(heroValue)}</p>
           <p className="hero-label">
-            <Icon id="heartbeats" size={22} className="pulse" />
+            <Icon id="heartbeats" size={22} />
             heartbeats, and counting
           </p>
-          <p className="lede">
-            That is {formatWords(heroValue)}. {HERO.compare(heroValue)}
-          </p>
+          {!night && (
+            <p className="lede">
+              That is {formatWords(heroValue)}. {HERO.compare(heroValue)}
+            </p>
+          )}
+          <MarginLine now={now} />
         </div>
 
-        <aside className="stamp-wrap">
-          <div className="stamp" style={stampStyle}>
-            <span className="caps stamp-kicker">Next surprise</span>
-            <span className="stamp-time">{countdown(soonest.seconds)}</span>
-            <span className="stamp-what">
-              {formatInt(soonest.value)}
-              <br />
-              {soonest.counter.label.toLowerCase()}
-            </span>
-          </div>
-          <button className="btn link" onClick={preview}>
-            Preview the moment
-          </button>
-        </aside>
+        {!night && (
+          <aside className="stamp-wrap">
+            <div className="stamp" style={stampStyle}>
+              <span className="caps stamp-kicker">Next surprise</span>
+              <span className="stamp-time">{countdown(soonest.seconds)}</span>
+              <span className="stamp-what">
+                {formatInt(soonest.value)}
+                <br />
+                {soonest.counter.label.toLowerCase()}
+              </span>
+            </div>
+            <button className="btn link" onClick={preview}>
+              Preview the moment
+            </button>
+          </aside>
+        )}
       </section>
 
-      <dl className="strip">
-        <div>
-          <dt className="caps">Days alive</dt>
-          <dd>{formatCount(days, compact)}</dd>
-        </div>
-        <div>
-          <dt className="caps">Into today</dt>
-          <dd className="mono">{clock}</dd>
-        </div>
-        <div>
-          <dt className="caps">Heartbeats today</dt>
-          <dd>{formatCount(secondsToday * HERO.ratePerSecond, compact)}</dd>
-        </div>
-        <div>
-          <dt className="caps">Blood laps today</dt>
-          <dd>{formatCount(secondsToday / 60, compact)}</dd>
-        </div>
-        <div>
-          <dt className="caps">Breaths today</dt>
-          <dd>{formatCount(secondsToday * 0.25, compact)}</dd>
-        </div>
-      </dl>
+      {everything && (
+        <dl className="strip">
+          <div>
+            <dt className="caps">Days alive</dt>
+            <dd>{formatCount(days, compact)}</dd>
+          </div>
+          <div>
+            <dt className="caps">Into today</dt>
+            <dd className="mono">{clock}</dd>
+          </div>
+          <div>
+            <dt className="caps">Heartbeats today</dt>
+            <dd>{formatCount(secondsToday * HERO.ratePerSecond, compact)}</dd>
+          </div>
+          <div>
+            <dt className="caps">Blood laps today</dt>
+            <dd>{formatCount(secondsToday / 60, compact)}</dd>
+          </div>
+          <div>
+            <dt className="caps">Breaths today</dt>
+            <dd>{formatCount(breathToday, compact)}</dd>
+          </div>
+        </dl>
+      )}
 
       <section className="plates">
-        {PLATES.map((c, i) => (
-          <Plate
-            key={c.id}
-            counter={c}
-            value={values[c.id]}
-            today={secondsToday * c.ratePerSecond}
-            index={i + 1}
-            compact={compact}
-          />
-        ))}
-      </section>
-
-      <section className="ledger">
-        <div className="section-head">
-          <h2 className="display">The ledger</h2>
-          <p className="section-sub">Everything else the factory has shipped, line by line.</p>
-        </div>
-        <ul>
-          {LEDGER.map((c) => (
-            <LedgerRow
+        {PLATES.map((c, i) =>
+          c.id === BREATH_ID ? (
+            <Plate
+              key={c.id}
+              counter={c}
+              value={breathValue}
+              today={breathToday}
+              index={i + 1}
+              compact={compact}
+              className={`breath ${hold ? 'holding' : ''}`}
+              controls={
+                <>
+                  {hold && (
+                    <span
+                      className="hold-bar"
+                      style={{ width: `${Math.min(100, (holdMs / HOLD_MAX_MS) * 100)}%` }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <button className="hold" onClick={toggleHold} aria-pressed={hold !== null}>
+                    {hold ? (
+                      <>
+                        Breathe <span className="mono">{countdown(holdMs / 1000)}</span>
+                      </>
+                    ) : (
+                      'Hold your breath'
+                    )}
+                  </button>
+                </>
+              }
+              note={showNote ? HOLD_NOTE : undefined}
+            />
+          ) : (
+            <Plate
               key={c.id}
               counter={c}
               value={values[c.id]}
               today={secondsToday * c.ratePerSecond}
+              index={i + 1}
               compact={compact}
             />
-          ))}
-        </ul>
+          ),
+        )}
       </section>
 
-      <Timeline upcoming={upcoming} passed={passed} compact={compact} />
+      {everything && (
+        <section className="ledger">
+          <div className="section-head">
+            <h2 className="display">The ledger</h2>
+            <p className="section-sub">Everything else the factory has shipped, line by line.</p>
+          </div>
+          <ul>
+            {LEDGER.map((c) => (
+              <LedgerRow
+                key={c.id}
+                counter={c}
+                value={values[c.id]}
+                today={secondsToday * c.ratePerSecond}
+                compact={compact}
+              />
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {everything && <Timeline upcoming={upcoming} passed={passed} compact={compact} />}
 
       <footer className="colophon">
-        <div className="colophon-actions">
-          <button className="btn ghost" onClick={copyCard}>
-            {copied ? 'Copied' : 'Copy my body card'}
+        {night ? (
+          <button className="btn link" onClick={() => setShowAll((s) => !s)}>
+            {showAll ? 'show less' : 'show everything'}
           </button>
-          <button className="btn ghost reset" onClick={onReset}>
-            Change birthday
-          </button>
-        </div>
-        <p className="fineprint">
-          Plate notes. Rates are population averages, not measurements. Your real numbers differ,
-          but not by as much as you would hope.
+        ) : (
+          <>
+            <div className="colophon-actions">
+              <button className="btn ghost" onClick={copyCard}>
+                {copied ? 'Copied' : 'Copy my body card'}
+              </button>
+              <button className="btn ghost reset" onClick={onReset}>
+                Change birthday
+              </button>
+            </div>
+            <p className="fineprint">
+              Plate notes. Rates are population averages, not measurements. Your real numbers differ,
+              but not by as much as you would hope.
+            </p>
+          </>
+        )}
+        <p className="fineprint sun-note">
+          {day.location ? (
+            <>
+              Sunset today {formatTime(day.auto.sunset)} · sunrise {formatTime(day.auto.sunrise)}
+            </>
+          ) : locStatus === 'denied' ? (
+            <>Location not available. Sunset is taken as 6:30 PM.</>
+          ) : (
+            <button className="btn link" onClick={askLocation} disabled={locStatus === 'asking'}>
+              {locStatus === 'asking' ? 'finding sunset…' : 'use real sunset for my location'}
+            </button>
+          )}
         </p>
+        <button className="door-link" onClick={() => setDoorOpen(true)}>
+          Others have noticed this before →
+        </button>
       </footer>
 
-      {queue[0] && <SurpriseOverlay event={queue[0]} onClose={dismiss} />}
+      {!night && queue[0] && <SurpriseOverlay event={queue[0]} onClose={dismiss} />}
+      {doorOpen && <Door onClose={() => setDoorOpen(false)} />}
     </main>
   )
 }

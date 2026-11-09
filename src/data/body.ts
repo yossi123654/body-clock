@@ -19,7 +19,6 @@ export interface BodyCounter {
   compare: (value: number) => string
   /** One is picked at random when a milestone fires. */
   facts: string[]
-  motion?: 'pulse' | 'breathe' | 'blink' | 'spin' | 'drift'
 }
 
 const DAY = 86_400
@@ -44,7 +43,6 @@ export const COUNTERS: BodyCounter[] = [
       'The heart has its own electrical system. It keeps beating for a while even outside the body.',
       'Over a lifetime your heart pumps enough blood to fill about three oil supertankers.',
     ],
-    motion: 'pulse',
   },
   {
     id: 'breaths',
@@ -64,7 +62,6 @@ export const COUNTERS: BodyCounter[] = [
       'You breathe out about a kilogram of carbon dioxide a day. Most weight you ever lose leaves through your lungs.',
       'You never breathe through both nostrils equally. They take turns every few hours.',
     ],
-    motion: 'breathe',
   },
   {
     id: 'blinks',
@@ -80,7 +77,6 @@ export const COUNTERS: BodyCounter[] = [
       'Over a day your eyes are closed for about half an hour while you are awake.',
       'Babies blink only once or twice a minute. Nobody is entirely sure why.',
     ],
-    motion: 'blink',
   },
   {
     id: 'redcells',
@@ -97,7 +93,6 @@ export const COUNTERS: BodyCounter[] = [
       'Red blood cells have no nucleus. They throw it out to make room for more oxygen.',
       'The red blood cells in your body right now, laid in a line, would wrap the Earth about four times.',
     ],
-    motion: 'drift',
   },
   {
     id: 'skin',
@@ -114,7 +109,6 @@ export const COUNTERS: BodyCounter[] = [
       'Your entire outer skin layer is replaced about every month.',
       'The skin you had this time last year is gone. All of it.',
     ],
-    motion: 'drift',
   },
   {
     id: 'laps',
@@ -129,7 +123,6 @@ export const COUNTERS: BodyCounter[] = [
       'Blood leaves the heart at about a meter per second and crawls through capillaries slower than a millimeter per second.',
       'Your blood vessels, laid end to end, would stretch about 100,000 kilometers. Two and a half times around the Earth.',
     ],
-    motion: 'spin',
   },
   {
     id: 'pumped',
@@ -146,7 +139,6 @@ export const COUNTERS: BodyCounter[] = [
       'Your heart pumps about 7,500 liters a day. A small road tanker, every single day.',
       'In a lifetime the heart does the work of lifting a battleship out of the water.',
     ],
-    motion: 'pulse',
   },
   {
     id: 'photons',
@@ -161,7 +153,6 @@ export const COUNTERS: BodyCounter[] = [
       'Your body emits visible light, brightest in the late afternoon and dimmest late at night.',
       'The glow comes from chemical reactions in your cells leaking a little energy as light.',
     ],
-    motion: 'pulse',
   },
   {
     id: 'saccades',
@@ -176,7 +167,6 @@ export const COUNTERS: BodyCounter[] = [
       'Eye jumps are the fastest movements your body makes, up to 900 degrees per second.',
       'You are effectively blind during each jump. Your brain fills the gap with a guess.',
     ],
-    motion: 'drift',
   },
   {
     id: 'thoughts',
@@ -191,7 +181,6 @@ export const COUNTERS: BodyCounter[] = [
       "Researchers who tracked 'thought worms' in brain scans counted about 6,000 transitions a day.",
       'Most of what you thought today, you also thought yesterday.',
     ],
-    motion: 'drift',
   },
   {
     id: 'swallows',

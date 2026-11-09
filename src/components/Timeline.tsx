@@ -36,6 +36,7 @@ function Row({ m, past, compact }: { m: Milestone; past: boolean; compact: boole
         </span>
         <span className="al-when">
           {when}
+          {m.night && <span className="tag"> · happened at night</span>}
           {m.tier === 'legendary' && <em> · once in a lifetime</em>}
         </span>
       </span>

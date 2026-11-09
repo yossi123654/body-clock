@@ -91,6 +91,7 @@ const PATHS: Record<string, ReactNode> = {
       <path d="M2 14a3 3 0 0 0 6 0L5 8.5zM16 14a3 3 0 0 0 6 0l-3-5.5z" />
     </>
   ),
+  moon: <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />,
   saliva: (
     <>
       <path d="M12 3s6 6.4 6 10.8a6 6 0 0 1-12 0C6 9.4 12 3 12 3z" />
