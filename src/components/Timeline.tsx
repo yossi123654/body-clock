@@ -1,24 +1,25 @@
 import type { CSSProperties } from 'react'
 import type { Milestone } from '../lib/milestones'
-import { formatInt, formatQty, humanDuration } from '../lib/format'
+import { formatCount, formatQuantity, humanDuration } from '../lib/format'
 import { Icon } from './icons'
 
 interface Props {
   upcoming: Milestone[]
   passed: Milestone[]
+  compact: boolean
 }
 
-function valueText(m: Milestone): string {
+function valueText(m: Milestone, compact: boolean): string {
   const c = m.counter
-  if (c.kind === 'count') return formatInt(m.value)
-  return `${formatQty(m.value, 0)} ${c.unit ?? ''}`.trim()
+  if (c.kind === 'count') return formatCount(m.value, compact)
+  return `${formatQuantity(m.value, 0, compact)} ${c.unit ?? ''}`.trim()
 }
 
 function shortDate(d: Date): string {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
-function Row({ m, past }: { m: Milestone; past: boolean }) {
+function Row({ m, past, compact }: { m: Milestone; past: boolean; compact: boolean }) {
   const style = { '--c': m.counter.color } as CSSProperties
   const when = past
     ? `${humanDuration(-m.secondsAway)} ago`
@@ -31,7 +32,7 @@ function Row({ m, past }: { m: Milestone; past: boolean }) {
       <span className="al-dot" aria-hidden="true" />
       <span className="al-body">
         <span className="al-value">
-          {valueText(m)} <span className="al-label">{m.counter.label.toLowerCase()}</span>
+          {valueText(m, compact)} <span className="al-label">{m.counter.label.toLowerCase()}</span>
         </span>
         <span className="al-when">
           {when}
@@ -43,7 +44,7 @@ function Row({ m, past }: { m: Milestone; past: boolean }) {
   )
 }
 
-export function Timeline({ upcoming, passed }: Props) {
+export function Timeline({ upcoming, passed, compact }: Props) {
   return (
     <section className="almanac">
       <div className="al-col">
@@ -51,7 +52,7 @@ export function Timeline({ upcoming, passed }: Props) {
         <p className="section-sub">Round numbers your body is heading toward. Mark your calendar.</p>
         <ul>
           {upcoming.map((m) => (
-            <Row key={`${m.counter.id}-${m.value}`} m={m} past={false} />
+            <Row key={`${m.counter.id}-${m.value}`} m={m} past={false} compact={compact} />
           ))}
         </ul>
       </div>
@@ -60,7 +61,7 @@ export function Timeline({ upcoming, passed }: Props) {
         <p className="section-sub">Milestones that passed without a single candle.</p>
         <ul>
           {passed.map((m) => (
-            <Row key={`${m.counter.id}-${m.value}`} m={m} past />
+            <Row key={`${m.counter.id}-${m.value}`} m={m} past compact={compact} />
           ))}
         </ul>
       </div>

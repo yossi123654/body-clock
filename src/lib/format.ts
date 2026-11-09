@@ -90,3 +90,45 @@ export function formatDateTime(d: Date): string {
     minute: '2-digit',
   })
 }
+
+const SUFFIX: [number, string][] = [
+  [1e15, 'Q'],
+  [1e12, 'T'],
+  [1e9, 'B'],
+  [1e6, 'M'],
+  [1e3, 'K'],
+]
+
+/** Three significant digits: 956, 19.1, 1.38 */
+function sig(x: number): string {
+  const abs = Math.abs(x)
+  const decimals = abs >= 100 ? 0 : abs >= 10 ? 1 : 2
+  return x.toLocaleString('en-US', { maximumFractionDigits: decimals })
+}
+
+/** 956,123,456 -> "956M". Below `threshold` the number is grouped in full. */
+export function formatCompact(n: number, threshold = 100_000): string {
+  const abs = Math.abs(n)
+  if (abs < threshold) return formatInt(n)
+  for (let i = 0; i < SUFFIX.length; i++) {
+    const [v, s] = SUFFIX[i]
+    if (abs < v) continue
+    const x = n / v
+    // 999.6M would round to "1,000M"; promote it to 1B instead.
+    if (Math.abs(x) >= 999.5 && i > 0) return `${sig(x / 1000)}${SUFFIX[i - 1][1]}`
+    return `${sig(x)}${s}`
+  }
+  return formatInt(n)
+}
+
+export function formatCount(n: number, compact: boolean): string {
+  return compact ? formatCompact(n) : formatInt(n)
+}
+
+export function formatQuantity(n: number, decimals: number, compact: boolean): string {
+  if (!compact) return formatQty(n, decimals)
+  const abs = Math.abs(n)
+  if (abs >= 1000) return formatCompact(n, 1000)
+  if (abs >= 1) return sig(n)
+  return formatQty(n, decimals)
+}

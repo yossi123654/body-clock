@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { BodyCounter } from '../data/body'
-import { formatInt, formatQty } from '../lib/format'
+import { formatCount, formatQuantity } from '../lib/format'
 import { Icon } from './icons'
 
 interface Props {
@@ -8,18 +8,20 @@ interface Props {
   value: number
   today: number
   index: number
+  compact: boolean
 }
 
-export function display(c: BodyCounter, v: number): string {
-  if (c.kind === 'count') return formatInt(v)
-  return formatQty(v, c.decimals ?? 2)
+export function display(c: BodyCounter, v: number, compact: boolean): string {
+  if (c.kind === 'count') return formatCount(v, compact)
+  return formatQuantity(v, c.decimals ?? 2, compact)
 }
 
 /** A featured counter: large icon, large number, room to breathe. */
-export function Plate({ counter, value, today, index }: Props) {
+export function Plate({ counter, value, today, index, compact }: Props) {
   const style = { '--c': counter.color } as CSSProperties
-  const text = display(counter, value)
-  const size = text.length <= 14 ? '' : text.length <= 18 ? 'long' : 'longer'
+  const text = display(counter, value, compact)
+  const size =
+    text.length <= 7 ? 'short' : text.length <= 14 ? '' : text.length <= 18 ? 'long' : 'longer'
   return (
     <article className="plate" style={style}>
       <div className="plate-head">
@@ -32,7 +34,7 @@ export function Plate({ counter, value, today, index }: Props) {
         {counter.unit && <span className="unit"> {counter.unit}</span>}
       </p>
       <p className="today">
-        Today <strong>{display(counter, today)}</strong>
+        Today <strong>{display(counter, today, compact)}</strong>
         {counter.unit && ` ${counter.unit}`}
       </p>
       <p className="blurb">{counter.blurb}</p>

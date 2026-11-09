@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { COUNTERS, type BodyCounter } from '../data/body'
 import { useNow } from '../hooks/useNow'
-import { countdown, formatDateTime, formatInt, formatQty, formatWords, pad2 } from '../lib/format'
+import {
+  countdown,
+  formatCount,
+  formatDateTime,
+  formatInt,
+  formatQty,
+  formatWords,
+  pad2,
+} from '../lib/format'
 import {
   nextMultiple,
   passedMilestones,
@@ -9,6 +17,7 @@ import {
   tierOf,
   upcomingMilestones,
 } from '../lib/milestones'
+import { loadCompact, saveCompact } from '../lib/storage'
 import { Icon } from './icons'
 import { LedgerRow } from './LedgerRow'
 import { Masthead } from './Masthead'
@@ -61,6 +70,11 @@ export function Dashboard({ birth, onReset }: Props) {
   }
 
   const [queue, setQueue] = useState<SurpriseEvent[]>([])
+  const [compact, setCompactState] = useState<boolean>(() => loadCompact())
+  const setCompact = (v: boolean) => {
+    saveCompact(v)
+    setCompactState(v)
+  }
 
   useEffect(() => {
     const next = nextRef.current
@@ -153,9 +167,19 @@ export function Dashboard({ birth, onReset }: Props) {
       <Masthead
         seconds={(now / 1000) % 60}
         right={
-          <button className="btn ghost small" onClick={onReset}>
-            Change birthday
-          </button>
+          <>
+            <div className="seg" role="group" aria-label="Number format">
+              <button className={compact ? 'on' : ''} onClick={() => setCompact(true)}>
+                Short
+              </button>
+              <button className={compact ? '' : 'on'} onClick={() => setCompact(false)}>
+                Exact
+              </button>
+            </div>
+            <button className="btn ghost small" onClick={onReset}>
+              Change birthday
+            </button>
+          </>
         }
       />
 
@@ -191,7 +215,7 @@ export function Dashboard({ birth, onReset }: Props) {
       <dl className="strip">
         <div>
           <dt className="caps">Days alive</dt>
-          <dd>{formatInt(days)}</dd>
+          <dd>{formatCount(days, compact)}</dd>
         </div>
         <div>
           <dt className="caps">Into today</dt>
@@ -199,15 +223,15 @@ export function Dashboard({ birth, onReset }: Props) {
         </div>
         <div>
           <dt className="caps">Heartbeats today</dt>
-          <dd>{formatInt(secondsToday * HERO.ratePerSecond)}</dd>
+          <dd>{formatCount(secondsToday * HERO.ratePerSecond, compact)}</dd>
         </div>
         <div>
           <dt className="caps">Blood laps today</dt>
-          <dd>{formatInt(secondsToday / 60)}</dd>
+          <dd>{formatCount(secondsToday / 60, compact)}</dd>
         </div>
         <div>
           <dt className="caps">Breaths today</dt>
-          <dd>{formatInt(secondsToday * 0.25)}</dd>
+          <dd>{formatCount(secondsToday * 0.25, compact)}</dd>
         </div>
       </dl>
 
@@ -219,6 +243,7 @@ export function Dashboard({ birth, onReset }: Props) {
             value={values[c.id]}
             today={secondsToday * c.ratePerSecond}
             index={i + 1}
+            compact={compact}
           />
         ))}
       </section>
@@ -235,17 +260,23 @@ export function Dashboard({ birth, onReset }: Props) {
               counter={c}
               value={values[c.id]}
               today={secondsToday * c.ratePerSecond}
+              compact={compact}
             />
           ))}
         </ul>
       </section>
 
-      <Timeline upcoming={upcoming} passed={passed} />
+      <Timeline upcoming={upcoming} passed={passed} compact={compact} />
 
       <footer className="colophon">
-        <button className="btn ghost" onClick={copyCard}>
-          {copied ? 'Copied' : 'Copy my body card'}
-        </button>
+        <div className="colophon-actions">
+          <button className="btn ghost" onClick={copyCard}>
+            {copied ? 'Copied' : 'Copy my body card'}
+          </button>
+          <button className="btn ghost reset" onClick={onReset}>
+            Change birthday
+          </button>
+        </div>
         <p className="fineprint">
           Plate notes. Rates are population averages, not measurements. Your real numbers differ,
           but not by as much as you would hope.

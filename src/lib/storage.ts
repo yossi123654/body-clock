@@ -26,3 +26,22 @@ export function clearBirth(): void {
     // ignore
   }
 }
+
+const COMPACT_KEY = 'bodyclock.compact'
+
+export function loadCompact(): boolean {
+  try {
+    const raw = localStorage.getItem(COMPACT_KEY)
+    return raw === null ? true : raw === '1'
+  } catch {
+    return true
+  }
+}
+
+export function saveCompact(v: boolean): void {
+  try {
+    localStorage.setItem(COMPACT_KEY, v ? '1' : '0')
+  } catch {
+    // ignore
+  }
+}

@@ -17,6 +17,9 @@ display type and the live numerals, Inter for everything else. Monoline SVG icon
 counter, a clock-face brand mark, a postmark-style countdown to the next surprise, and a
 certificate with a rotating seal when a milestone fires. Light theme only.
 
+Numbers are shown short by default (956M, 2.76Q) with a Short / Exact switch in the masthead.
+The hero heartbeat count always shows every digit so you can watch it tick.
+
 ## Stack
 
 - Vite 8, React 19, TypeScript 7

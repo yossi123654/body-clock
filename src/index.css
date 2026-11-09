@@ -226,6 +226,41 @@ ul {
 
 .masthead-right {
   justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--rule-2);
+  border-radius: 999px;
+  padding: 2px;
+  background: var(--paper-2);
+}
+
+.seg button {
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.seg button:hover {
+  color: var(--ink);
+}
+
+.seg button.on {
+  background: var(--ink);
+  color: var(--paper);
 }
 
 /* Dial mark */
@@ -543,6 +578,10 @@ ul {
   margin: 8px 0 4px;
 }
 
+.plate-num.short {
+  font-size: clamp(2.4rem, 4vw, 3.4rem);
+}
+
 .plate-num.long {
   font-size: clamp(1.5rem, 2.6vw, 2.1rem);
 }
@@ -658,6 +697,10 @@ ul {
   overflow-wrap: anywhere;
 }
 
+.row-num.short {
+  font-size: 1.9rem;
+}
+
 .row-num.long {
   font-size: 1.3rem;
 }
@@ -761,6 +804,16 @@ ul {
   display: grid;
   gap: 12px;
   justify-items: start;
+}
+
+.colophon-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.colophon .btn.reset {
+  display: none;
 }
 
 /* Surprise certificate */
@@ -1063,6 +1116,14 @@ ul {
 
   .masthead-date {
     display: none;
+  }
+
+  .masthead-right .btn {
+    display: none;
+  }
+
+  .colophon .btn.reset {
+    display: inline-block;
   }
 
   .hero-num {

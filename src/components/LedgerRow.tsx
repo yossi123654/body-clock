@@ -7,13 +7,15 @@ interface Props {
   counter: BodyCounter
   value: number
   today: number
+  compact: boolean
 }
 
 /** A compact counter: label and note on the left, number on the right, hairline below. */
-export function LedgerRow({ counter, value, today }: Props) {
+export function LedgerRow({ counter, value, today, compact }: Props) {
   const style = { '--c': counter.color } as CSSProperties
-  const text = display(counter, value)
-  const size = text.length <= 12 ? '' : text.length <= 17 ? 'long' : 'longer'
+  const text = display(counter, value, compact)
+  const size =
+    text.length <= 7 ? 'short' : text.length <= 12 ? '' : text.length <= 17 ? 'long' : 'longer'
   return (
     <li className="row" style={style}>
       <Icon id={counter.id} size={26} className={counter.motion ?? ''} />
@@ -27,7 +29,7 @@ export function LedgerRow({ counter, value, today }: Props) {
           {counter.unit && <span className="unit"> {counter.unit}</span>}
         </p>
         <p className="today">
-          Today <strong>{display(counter, today)}</strong>
+          Today <strong>{display(counter, today, compact)}</strong>
           {counter.unit && ` ${counter.unit}`}
         </p>
       </div>
