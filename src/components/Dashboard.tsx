@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { COUNTERS, type BodyCounter } from '../data/body'
 import { useNow } from '../hooks/useNow'
-import { countdown, formatInt, formatQty, pad2 } from '../lib/format'
+import { countdown, formatDateTime, formatInt, formatQty, formatWords, pad2 } from '../lib/format'
 import {
   nextMultiple,
   passedMilestones,
@@ -9,7 +9,10 @@ import {
   tierOf,
   upcomingMilestones,
 } from '../lib/milestones'
-import { CounterCard } from './CounterCard'
+import { Icon } from './icons'
+import { LedgerRow } from './LedgerRow'
+import { Masthead } from './Masthead'
+import { Plate } from './Plate'
 import { SurpriseOverlay, type SurpriseEvent } from './SurpriseOverlay'
 import { Timeline } from './Timeline'
 
@@ -18,6 +21,11 @@ interface Props {
   onReset: () => void
 }
 
+const HERO_ID = 'heartbeats'
+const PLATE_IDS = ['breaths', 'blinks', 'redcells']
+const HERO = COUNTERS.find((c) => c.id === HERO_ID)!
+const PLATES = PLATE_IDS.map((id) => COUNTERS.find((c) => c.id === id)!)
+const LEDGER = COUNTERS.filter((c) => c.id !== HERO_ID && !PLATE_IDS.includes(c.id))
 const SURPRISE_COUNTERS = COUNTERS.filter((c) => c.kind === 'count')
 
 function pickFact(c: BodyCounter): string {
@@ -77,7 +85,7 @@ export function Dashboard({ birth, onReset }: Props) {
 
   const dismiss = useCallback(() => setQueue((q) => q.slice(1)), [])
 
-  // Soonest small surprise across counters, for the countdown bar.
+  // Soonest small surprise across counters, for the stamp.
   const soonest = useMemo(() => {
     const next = nextRef.current!
     let best: { counter: BodyCounter; value: number; seconds: number } | null = null
@@ -118,6 +126,7 @@ export function Dashboard({ birth, onReset }: Props) {
   const days = Math.floor(secondsAlive / 86_400)
   const rem = secondsAlive % 86_400
   const clock = `${pad2(rem / 3600)}:${pad2((rem % 3600) / 60)}:${pad2(rem % 60)}`
+  const heroValue = values[HERO.id]
 
   const [copied, setCopied] = useState(false)
   const copyCard = async () => {
@@ -136,58 +145,110 @@ export function Dashboard({ birth, onReset }: Props) {
     }
   }
 
-  return (
-    <main className="dashboard">
-      <header className="top">
-        <div>
-          <p className="eyebrow">Bodyclock</p>
-          <h1>
-            Alive for <span className="num-inline">{formatInt(days)}</span> days{' '}
-            <span className="clock">{clock}</span>
-          </h1>
-          <p className="lede">Everything your body did while you weren't looking.</p>
-        </div>
-        <button className="ghost" onClick={onReset}>
-          Change birthday
-        </button>
-      </header>
+  const stampStyle = { '--c': soonest.counter.color } as CSSProperties
+  const heroStyle = { '--c': HERO.color } as CSSProperties
 
-      <section className="next-surprise" style={{ '--hue': soonest.counter.hue } as React.CSSProperties}>
-        <span className="ns-icon" aria-hidden="true">
-          {soonest.counter.emoji}
-        </span>
-        <div>
-          <p className="ns-label">Next surprise in</p>
-          <p className="ns-time">{countdown(soonest.seconds)}</p>
+  return (
+    <main className="page">
+      <Masthead
+        seconds={(now / 1000) % 60}
+        right={
+          <button className="btn ghost small" onClick={onReset}>
+            Change birthday
+          </button>
+        }
+      />
+
+      <section className="hero" style={heroStyle}>
+        <div className="hero-copy">
+          <p className="kicker">Since {formatDateTime(birth)}</p>
+          <p className="hero-num">{formatInt(heroValue)}</p>
+          <p className="hero-label">
+            <Icon id="heartbeats" size={22} className="pulse" />
+            heartbeats, and counting
+          </p>
+          <p className="lede">
+            That is {formatWords(heroValue)}. {HERO.compare(heroValue)}
+          </p>
         </div>
-        <p className="ns-what">
-          Your <strong>{formatInt(soonest.value)}</strong> {soonest.counter.label.toLowerCase()}. Keep this tab open.
-        </p>
-        <button className="ghost small" onClick={preview}>
-          Preview
-        </button>
+
+        <aside className="stamp-wrap">
+          <div className="stamp" style={stampStyle}>
+            <span className="caps stamp-kicker">Next surprise</span>
+            <span className="stamp-time">{countdown(soonest.seconds)}</span>
+            <span className="stamp-what">
+              {formatInt(soonest.value)}
+              <br />
+              {soonest.counter.label.toLowerCase()}
+            </span>
+          </div>
+          <button className="btn link" onClick={preview}>
+            Preview the moment
+          </button>
+        </aside>
       </section>
 
-      <section className="grid">
-        {COUNTERS.map((c) => (
-          <CounterCard
+      <dl className="strip">
+        <div>
+          <dt className="caps">Days alive</dt>
+          <dd>{formatInt(days)}</dd>
+        </div>
+        <div>
+          <dt className="caps">Into today</dt>
+          <dd className="mono">{clock}</dd>
+        </div>
+        <div>
+          <dt className="caps">Heartbeats today</dt>
+          <dd>{formatInt(secondsToday * HERO.ratePerSecond)}</dd>
+        </div>
+        <div>
+          <dt className="caps">Blood laps today</dt>
+          <dd>{formatInt(secondsToday / 60)}</dd>
+        </div>
+        <div>
+          <dt className="caps">Breaths today</dt>
+          <dd>{formatInt(secondsToday * 0.25)}</dd>
+        </div>
+      </dl>
+
+      <section className="plates">
+        {PLATES.map((c, i) => (
+          <Plate
             key={c.id}
             counter={c}
             value={values[c.id]}
             today={secondsToday * c.ratePerSecond}
+            index={i + 1}
           />
         ))}
       </section>
 
+      <section className="ledger">
+        <div className="section-head">
+          <h2 className="display">The ledger</h2>
+          <p className="section-sub">Everything else the factory has shipped, line by line.</p>
+        </div>
+        <ul>
+          {LEDGER.map((c) => (
+            <LedgerRow
+              key={c.id}
+              counter={c}
+              value={values[c.id]}
+              today={secondsToday * c.ratePerSecond}
+            />
+          ))}
+        </ul>
+      </section>
+
       <Timeline upcoming={upcoming} passed={passed} />
 
-      <footer>
-        <button className="ghost" onClick={copyCard}>
+      <footer className="colophon">
+        <button className="btn ghost" onClick={copyCard}>
           {copied ? 'Copied' : 'Copy my body card'}
         </button>
         <p className="fineprint">
-          Rates are population averages, not measurements. Your real numbers differ, but not by as much as
-          you would hope.
+          Plate notes. Rates are population averages, not measurements. Your real numbers differ,
+          but not by as much as you would hope.
         </p>
       </footer>
 

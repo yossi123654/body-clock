@@ -10,11 +10,18 @@ happen, like your two billionth heartbeat, and shows the ones that already passe
 
 Working title. Nothing is sent anywhere; the birth date lives in the browser.
 
+## Design
+
+An almanac on paper: warm off-white background with a faint grain, ink text, Fraunces for
+display type and the live numerals, Inter for everything else. Monoline SVG icons drawn per
+counter, a clock-face brand mark, a postmark-style countdown to the next surprise, and a
+certificate with a rotating seal when a milestone fires. Light theme only.
+
 ## Stack
 
 - Vite 8, React 19, TypeScript 7
 - canvas-confetti for the celebrations
-- Plain CSS with light and dark themes, no UI framework
+- Plain CSS, no UI framework. Fonts from Google Fonts.
 
 ## Run it
 

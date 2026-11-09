@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { Milestone } from '../lib/milestones'
-import { formatDate, formatInt, formatQty, humanDuration } from '../lib/format'
+import { formatInt, formatQty, humanDuration } from '../lib/format'
+import { Icon } from './icons'
 
 interface Props {
   upcoming: Milestone[]
@@ -13,36 +14,40 @@ function valueText(m: Milestone): string {
   return `${formatQty(m.value, 0)} ${c.unit ?? ''}`.trim()
 }
 
+function shortDate(d: Date): string {
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+}
+
 function Row({ m, past }: { m: Milestone; past: boolean }) {
-  const style = { '--hue': m.counter.hue } as CSSProperties
+  const style = { '--c': m.counter.color } as CSSProperties
   const when = past
     ? `${humanDuration(-m.secondsAway)} ago`
     : m.secondsAway < 60
       ? 'any second now'
       : `in ${humanDuration(m.secondsAway)}`
   return (
-    <li className={`tl-row tier-${m.tier}`} style={style}>
-      <span className="tl-icon" aria-hidden="true">
-        {m.counter.emoji}
-      </span>
-      <span className="tl-body">
-        <span className="tl-value">
-          {valueText(m)} <span className="tl-label">{m.counter.label.toLowerCase()}</span>
+    <li className={`al-row tier-${m.tier}`} style={style}>
+      <span className="al-date caps">{shortDate(m.date)}</span>
+      <span className="al-dot" aria-hidden="true" />
+      <span className="al-body">
+        <span className="al-value">
+          {valueText(m)} <span className="al-label">{m.counter.label.toLowerCase()}</span>
         </span>
-        <span className="tl-when">
-          {when} · {formatDate(m.date)}
+        <span className="al-when">
+          {when}
+          {m.tier === 'legendary' && <em> · once in a lifetime</em>}
         </span>
       </span>
-      {m.tier === 'legendary' && <span className="badge">★</span>}
+      <Icon id={m.counter.id} size={22} className="al-icon" />
     </li>
   )
 }
 
 export function Timeline({ upcoming, passed }: Props) {
   return (
-    <section className="timeline">
-      <div>
-        <h2>Coming up</h2>
+    <section className="almanac">
+      <div className="al-col">
+        <h2 className="display">Coming up</h2>
         <p className="section-sub">Round numbers your body is heading toward. Mark your calendar.</p>
         <ul>
           {upcoming.map((m) => (
@@ -50,8 +55,8 @@ export function Timeline({ upcoming, passed }: Props) {
           ))}
         </ul>
       </div>
-      <div>
-        <h2>Already behind you</h2>
+      <div className="al-col past">
+        <h2 className="display">Already behind you</h2>
         <p className="section-sub">Milestones that passed without a single candle.</p>
         <ul>
           {passed.map((m) => (
