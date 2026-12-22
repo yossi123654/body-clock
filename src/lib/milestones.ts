@@ -116,3 +116,12 @@ export function passedMilestones(
   }
   return out.sort((a, b) => b.secondsAway - a.secondsAway).slice(0, limit)
 }
+
+/** How far `value` is between the last and the next two-digit round number. */
+export function progressToNext(value: number): { next: number; pct: number } {
+  if (value <= 0) return { next: 1, pct: 0 }
+  const next = nextTwoDigit(value)
+  const step = value < 10 ? 1 : 10 ** (Math.floor(Math.log10(value)) - 1)
+  const prev = next - step
+  return { next, pct: Math.min(1, Math.max(0, (value - prev) / (next - prev))) }
+}

@@ -12,10 +12,11 @@ Working title. Nothing is sent anywhere; the birth date lives in the browser.
 
 ## Design
 
-An almanac on paper: warm off-white background with a faint grain, ink text, Fraunces for
-display type and the live numerals, Inter for everything else. Monoline SVG icons drawn per
-counter, a clock-face brand mark, a postmark-style countdown to the next surprise, and a
-certificate with a rotating seal when a milestone fires. Light theme only.
+Light, luminous and quiet. A warm white page with soft colour washes, rounded frosted tiles
+tinted by each counter's colour, Fraunces in a light weight for the numerals and Inter for the
+rest. The hero carries the heartbeat count over a still heartbeat trace, with a ring counting
+down to the next surprise. The breaths tile holds a slowly breathing orb. Smaller tiles show a
+bar toward their next round number. At night the page turns to a lamp-lit sand tone.
 
 Numbers are shown short by default (956M, 2.76Q) with a Short / Exact switch in the masthead.
 The hero heartbeat count always shows every digit so you can watch it tick. Light theme only,

@@ -93,19 +93,9 @@ export function SurpriseOverlay({ event, onClose }: Props) {
     <div className="overlay" role="dialog" aria-modal="true" onClick={onClose}>
       <div className={`cert tier-${tier}`} style={style} onClick={(e) => e.stopPropagation()}>
         <div className="cert-inner">
-          <div className="seal" aria-hidden="true">
-            <svg viewBox="0 0 100 100" className="seal-text">
-              <defs>
-                <path id="seal-path" d="M50 50 m-36 0 a36 36 0 1 1 72 0 a36 36 0 1 1 -72 0" />
-              </defs>
-              <text>
-                <textPath href="#seal-path" startOffset="0">
-                  {isPreview ? 'PREVIEW · PREVIEW · PREVIEW · ' : 'BODYCLOCK · MILESTONE · '}
-                </textPath>
-              </text>
-            </svg>
-            <Icon id={counter.id} size={30} strokeWidth={1.4} />
-          </div>
+          <span className="cert-ico" aria-hidden="true">
+            <Icon id={counter.id} size={34} strokeWidth={1.4} />
+          </span>
           <p className="kicker">{isPreview ? 'A preview of what is coming' : TIER_LABEL[tier]}</p>
           <h2 className="display cert-title">{isPreview ? 'Coming up' : 'Surprise.'}</h2>
           <p className="cert-number">{valueText(counter, value)}</p>

@@ -35,6 +35,7 @@ import { LedgerRow } from './LedgerRow'
 import { MarginLine } from './MarginLine'
 import { Masthead } from './Masthead'
 import { Plate } from './Plate'
+import { Ring } from './Ring'
 import { SurpriseOverlay, type SurpriseEvent } from './SurpriseOverlay'
 import { Timeline } from './Timeline'
 
@@ -61,6 +62,10 @@ const MOMENT_MS = DIM_MS + PAUSE_MS + REFILL_MS
 const HOLD_MAX_MS = 90_000
 const NOTE_MS = 10_000
 const HOLD_NOTE = 'Your heart did not stop. You did not ask it to keep going.'
+
+// A static heartbeat trace across the foot of the hero.
+const BEAT = 'h70 l10 -8 l10 8 h15 l8 12 l12 -70 l12 86 l8 -28 h20 q10 -14 20 0 h15'
+const ECG = `M0 80 ${Array(6).fill(BEAT).join(' ')}`
 
 const easeOut = (t: number) => 1 - (1 - t) ** 3
 
@@ -208,10 +213,12 @@ export function Dashboard({ birth, onReset }: Props) {
   // Soonest small surprise across counters, for the stamp.
   const soonest = useMemo(() => {
     const next = nextRef.current!
-    let best: { counter: BodyCounter; value: number; seconds: number } | null = null
+    let best: { counter: BodyCounter; value: number; seconds: number; span: number } | null = null
     for (const c of SURPRISE_COUNTERS) {
       const seconds = (next[c.id] - values[c.id]) / c.ratePerSecond
-      if (!best || seconds < best.seconds) best = { counter: c, value: next[c.id], seconds }
+      if (!best || seconds < best.seconds) {
+        best = { counter: c, value: next[c.id], seconds, span: surpriseStep(c.ratePerSecond) / c.ratePerSecond }
+      }
     }
     return best!
   }, [values])
@@ -360,7 +367,10 @@ export function Dashboard({ birth, onReset }: Props) {
         }
       />
 
-      <section className="hero" style={heroStyle}>
+      <section className="tile hero" style={heroStyle}>
+        <svg className="ecg" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+          <path d={ECG} />
+        </svg>
         <div className="hero-copy">
           <p className="kicker">Since {formatDateTime(birth)}</p>
           <p className="hero-num">{formatInt(heroValue)}</p>
@@ -377,32 +387,31 @@ export function Dashboard({ birth, onReset }: Props) {
         </div>
 
         {!night && (
-          <aside className="stamp-wrap">
-            <div className="stamp" style={stampStyle}>
-              <span className="caps stamp-kicker">Next surprise</span>
-              <span className="stamp-time">{countdown(soonest.seconds)}</span>
-              <span className="stamp-what">
-                {formatInt(soonest.value)}
-                <br />
-                {soonest.counter.label.toLowerCase()}
-              </span>
+          <aside className="next" style={stampStyle}>
+            <Ring value={1 - soonest.seconds / soonest.span}>
+              <span className="next-time">{countdown(soonest.seconds)}</span>
+            </Ring>
+            <div className="next-text">
+              <span className="caps">Next surprise</span>
+              <strong>{formatInt(soonest.value)}</strong>
+              <span>{soonest.counter.label.toLowerCase()}</span>
+              <button className="btn link" onClick={preview}>
+                Preview the moment
+              </button>
             </div>
-            <button className="btn link" onClick={preview}>
-              Preview the moment
-            </button>
           </aside>
         )}
       </section>
 
       {everything && (
-        <dl className="strip">
+        <dl className="chips">
           <div>
             <dt className="caps">Days alive</dt>
             <dd>{formatCount(days, compact)}</dd>
           </div>
           <div>
             <dt className="caps">Into today</dt>
-            <dd className="mono">{clock}</dd>
+            <dd>{clock}</dd>
           </div>
           <div>
             <dt className="caps">Heartbeats today</dt>
@@ -419,38 +428,43 @@ export function Dashboard({ birth, onReset }: Props) {
         </dl>
       )}
 
-      <section className="plates">
-        {PLATES.map((c, i) =>
+      <section className="featured">
+        {PLATES.map((c) =>
           c.id === BREATH_ID ? (
             <Plate
               key={c.id}
               counter={c}
               value={breathValue}
               today={breathToday}
-              index={i + 1}
               compact={compact}
               className={`breath ${hold ? 'holding' : ''}`}
+              visual={
+                <span className="orb-wrap" aria-hidden="true">
+                  <span className="orb halo" />
+                  <span className="orb" />
+                </span>
+              }
               controls={
+                <button className="hold" onClick={toggleHold} aria-pressed={hold !== null}>
+                  {hold ? (
+                    <>
+                      Breathe <span className="mono">{countdown(holdMs / 1000)}</span>
+                    </>
+                  ) : (
+                    'Hold your breath'
+                  )}
+                </button>
+              }
+              note={
                 <>
                   {hold && (
-                    <span
-                      className="hold-bar"
-                      style={{ width: `${Math.min(100, (holdMs / HOLD_MAX_MS) * 100)}%` }}
-                      aria-hidden="true"
-                    />
+                    <span className="hold-track">
+                      <span style={{ width: `${Math.min(100, (holdMs / HOLD_MAX_MS) * 100)}%` }} />
+                    </span>
                   )}
-                  <button className="hold" onClick={toggleHold} aria-pressed={hold !== null}>
-                    {hold ? (
-                      <>
-                        Breathe <span className="mono">{countdown(holdMs / 1000)}</span>
-                      </>
-                    ) : (
-                      'Hold your breath'
-                    )}
-                  </button>
+                  {showNote && HOLD_NOTE}
                 </>
               }
-              note={showNote ? HOLD_NOTE : undefined}
             />
           ) : (
             <Plate
@@ -458,7 +472,6 @@ export function Dashboard({ birth, onReset }: Props) {
               counter={c}
               value={values[c.id]}
               today={secondsToday * c.ratePerSecond}
-              index={i + 1}
               compact={compact}
             />
           ),
@@ -468,10 +481,10 @@ export function Dashboard({ birth, onReset }: Props) {
       {everything && (
         <section className="ledger">
           <div className="section-head">
-            <h2 className="display">The ledger</h2>
-            <p className="section-sub">Everything else the factory has shipped, line by line.</p>
+            <h2 className="display">Everything else</h2>
+            <p className="section-sub">What the rest of the factory has shipped so far.</p>
           </div>
-          <ul>
+          <ul className="tiles">
             {LEDGER.map((c) => (
               <LedgerRow
                 key={c.id}
@@ -503,8 +516,8 @@ export function Dashboard({ birth, onReset }: Props) {
               </button>
             </div>
             <p className="fineprint">
-              Plate notes. Rates are population averages, not measurements. Your real numbers differ,
-              but not by as much as you would hope.
+              Rates are population averages, not measurements. Your real numbers differ, but not by as
+              much as you would hope.
             </p>
           </>
         )}

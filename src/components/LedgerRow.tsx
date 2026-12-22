@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { BodyCounter } from '../data/body'
+import { progressToNext } from '../lib/milestones'
 import { display } from './Plate'
 import { Icon } from './icons'
 
@@ -10,30 +11,39 @@ interface Props {
   compact: boolean
 }
 
-/** A compact counter: label and note on the left, number on the right, hairline below. */
+/** A small counter tile with a bar showing the way to its next round number. */
 export function LedgerRow({ counter, value, today, compact }: Props) {
   const style = { '--c': counter.color } as CSSProperties
   const text = display(counter, value, compact)
-  const size =
-    text.length <= 7 ? 'short' : text.length <= 12 ? '' : text.length <= 17 ? 'long' : 'longer'
+  const size = text.length <= 8 ? '' : text.length <= 14 ? 'long' : 'longer'
+  const { next, pct } = progressToNext(value)
   return (
-    <li className="row" style={style}>
-      <Icon id={counter.id} size={26} />
-      <div className="row-text">
+    <li className="tile small" style={style}>
+      <div className="tile-head">
+        <span className="chip-ico">
+          <Icon id={counter.id} size={18} />
+        </span>
         <h3 className="caps">{counter.label}</h3>
-        <p className="blurb">{counter.blurb}</p>
       </div>
-      <div className="row-figure">
-        <p className={`row-num ${size}`}>
-          {text}
-          {counter.unit && <span className="unit"> {counter.unit}</span>}
-        </p>
-        <p className="today">
-          Today <strong>{display(counter, today, compact)}</strong>
+      <p className={`tile-num ${size}`}>
+        {text}
+        {counter.unit && <span className="unit"> {counter.unit}</span>}
+      </p>
+      <p className="today">
+        Today <strong>{display(counter, today, compact)}</strong>
+        {counter.unit && ` ${counter.unit}`}
+      </p>
+      <div className="progress" aria-hidden="true">
+        <span className="progress-bar">
+          <span style={{ width: `${pct * 100}%` }} />
+        </span>
+        <span className="progress-label">
+          {Math.floor(pct * 100)}% to {display(counter, next, true)}
           {counter.unit && ` ${counter.unit}`}
-        </p>
+        </span>
       </div>
-      <p className="compare row-compare">{counter.compare(value)}</p>
+      <p className="blurb">{counter.blurb}</p>
+      <p className="compare">{counter.compare(value)}</p>
     </li>
   )
 }

@@ -28,8 +28,9 @@ function Row({ m, past, compact }: { m: Milestone; past: boolean; compact: boole
       : `in ${humanDuration(m.secondsAway)}`
   return (
     <li className={`al-row tier-${m.tier}`} style={style}>
-      <span className="al-date caps">{shortDate(m.date)}</span>
-      <span className="al-dot" aria-hidden="true" />
+      <span className="chip-ico">
+        <Icon id={m.counter.id} size={18} />
+      </span>
       <span className="al-body">
         <span className="al-value">
           {valueText(m, compact)} <span className="al-label">{m.counter.label.toLowerCase()}</span>
@@ -40,7 +41,7 @@ function Row({ m, past, compact }: { m: Milestone; past: boolean; compact: boole
           {m.tier === 'legendary' && <em> · once in a lifetime</em>}
         </span>
       </span>
-      <Icon id={m.counter.id} size={22} className="al-icon" />
+      <span className="al-date">{shortDate(m.date)}</span>
     </li>
   )
 }
@@ -48,7 +49,7 @@ function Row({ m, past, compact }: { m: Milestone; past: boolean; compact: boole
 export function Timeline({ upcoming, passed, compact }: Props) {
   return (
     <section className="almanac">
-      <div className="al-col">
+      <div className="tile al-col">
         <h2 className="display">Coming up</h2>
         <p className="section-sub">Round numbers your body is heading toward. Mark your calendar.</p>
         <ul>
@@ -57,12 +58,12 @@ export function Timeline({ upcoming, passed, compact }: Props) {
           ))}
         </ul>
       </div>
-      <div className="al-col past">
+      <div className="tile al-col past">
         <h2 className="display">Already behind you</h2>
         <p className="section-sub">Milestones that passed without a single candle.</p>
         <ul>
           {passed.map((m) => (
-            <Row key={`${m.counter.id}-${m.value}`} m={m} past compact={compact} />
+            <Row key={`${m.counter.id}-${m.value}-${m.date.getTime()}`} m={m} past compact={compact} />
           ))}
         </ul>
       </div>

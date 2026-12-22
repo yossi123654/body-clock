@@ -7,13 +7,14 @@ interface Props {
   counter: BodyCounter
   value: number
   today: number
-  index: number
   compact: boolean
   className?: string
-  /** Controls rendered in the plate head, beside the icon. */
+  /** Controls rendered in the tile head. */
   controls?: ReactNode
   /** A short caption under the number. */
   note?: ReactNode
+  /** Replaces the faint watermark icon. */
+  visual?: ReactNode
 }
 
 export function display(c: BodyCounter, v: number, compact: boolean): string {
@@ -21,32 +22,30 @@ export function display(c: BodyCounter, v: number, compact: boolean): string {
   return formatQuantity(v, c.decimals ?? 2, compact)
 }
 
-/** A featured counter: large icon, large number, room to breathe. */
-export function Plate({ counter, value, today, index, compact, className = '', controls, note }: Props) {
+/** A featured counter: a tinted tile with a large number and a quiet visual. */
+export function Plate({ counter, value, today, compact, className = '', controls, note, visual }: Props) {
   const style = { '--c': counter.color } as CSSProperties
   const text = display(counter, value, compact)
   const size =
     text.length <= 7 ? 'short' : text.length <= 14 ? '' : text.length <= 18 ? 'long' : 'longer'
   return (
-    <article className={`plate ${className}`} style={style}>
-      <div className="plate-head">
-        <span className="plate-no">Plate {index}</span>
-        <span className="plate-tools">
-          {controls}
-          <Icon id={counter.id} size={44} strokeWidth={1.25} />
+    <article className={`tile plate ${className}`} style={style}>
+      {visual ?? <Icon id={counter.id} size={190} strokeWidth={0.5} className="watermark" />}
+      <div className="tile-head">
+        <span className="chip-ico">
+          <Icon id={counter.id} size={20} />
         </span>
-      </div>
-      <div className="plate-body">
         <h3 className="caps">{counter.label}</h3>
-        <p className={`plate-num ${size}`}>
-          {text}
-          {counter.unit && <span className="unit"> {counter.unit}</span>}
-        </p>
-        <p className="today">
-          Today <strong>{display(counter, today, compact)}</strong>
-          {counter.unit && ` ${counter.unit}`}
-        </p>
+        {controls && <span className="tile-controls">{controls}</span>}
       </div>
+      <p className={`plate-num ${size}`}>
+        {text}
+        {counter.unit && <span className="unit"> {counter.unit}</span>}
+      </p>
+      <p className="today">
+        Today <strong>{display(counter, today, compact)}</strong>
+        {counter.unit && ` ${counter.unit}`}
+      </p>
       {note && <p className="plate-note">{note}</p>}
       <p className="blurb">{counter.blurb}</p>
       <p className="compare">{counter.compare(value)}</p>
