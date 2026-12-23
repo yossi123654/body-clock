@@ -435,7 +435,7 @@ ul {
 
 /* The faint line already drawn, with a small gap running just ahead of the dot. */
 .ecg-base {
-  opacity: 0.14;
+  opacity: 0.06;
   -webkit-mask-image: linear-gradient(
     90deg,
     #000 var(--x),
@@ -454,7 +454,7 @@ ul {
 
 /* The bright stretch behind the dot, fading as it gets older. */
 .ecg-trail {
-  opacity: 0.5;
+  opacity: 0.2;
   -webkit-mask-image: linear-gradient(90deg, transparent calc(var(--x) - 24%), #000 var(--x), transparent var(--x));
   mask-image: linear-gradient(90deg, transparent calc(var(--x) - 24%), #000 var(--x), transparent var(--x));
 }
@@ -463,14 +463,12 @@ ul {
   position: absolute;
   left: 0;
   top: 66.667%;
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--c) 70%, white);
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--c) 10%, transparent),
-    0 0 10px 1px color-mix(in srgb, var(--c) 28%, transparent);
+  background: color-mix(in srgb, var(--c) 38%, white);
+  box-shadow: 0 0 8px 1px color-mix(in srgb, var(--c) 12%, transparent);
   opacity: 0;
 }
 
