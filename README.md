@@ -10,6 +10,8 @@ happen, like your two billionth heartbeat, and shows the ones that already passe
 
 **Live demo: [bodyclock.vercel.app](https://bodyclock.vercel.app)**
 
+[![Buy me a beer](https://img.shields.io/badge/Buy%20me%20a%20beer-%F0%9F%8D%BA-FFDD00?style=for-the-badge)](https://buymeacoffee.com/yossipardo)
+
 Bodyclock is open source under the MIT licence, and contributions are welcome. See
 [Contributing](#contributing) below.
 
