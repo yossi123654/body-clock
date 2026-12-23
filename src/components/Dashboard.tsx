@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { COUNTERS, type BodyCounter } from '../data/body'
 import { useDayPhase } from '../hooks/useDayPhase'
+import { HeartTrace } from './HeartTrace'
 import { useNow } from '../hooks/useNow'
 import {
   countdown,
@@ -63,11 +64,6 @@ const HOLD_MAX_MS = 90_000
 const NOTE_MS = 10_000
 const HOLD_NOTE = 'Your heart did not stop. You did not ask it to keep going.'
 
-// A heartbeat trace across the foot of the hero. Each beat is 200 units wide and
-// six fit the view. A seventh sits off the right edge so the trace can slide left
-// by exactly one beat and loop without a seam.
-const BEAT = 'h70 l10 -8 l10 8 h15 l8 12 l12 -70 l12 86 l8 -28 h20 q10 -14 20 0 h15'
-const ECG = `M0 80 ${Array(7).fill(BEAT).join(' ')}`
 
 const easeOut = (t: number) => 1 - (1 - t) ** 3
 
@@ -373,9 +369,7 @@ export function Dashboard({ birth, onReset }: Props) {
       />
 
       <section className="tile hero" style={heroStyle}>
-        <svg className="ecg" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
-          <path d={ECG} />
-        </svg>
+        <HeartTrace />
         <div className="hero-copy">
           <p className="kicker">Since {formatDateTime(birth)}</p>
           <p className="hero-num">{formatInt(heroValue)}</p>
