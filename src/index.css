@@ -405,11 +405,23 @@ ul {
   left: 0;
   right: 0;
   bottom: 0;
-  width: 100%;
   height: clamp(70px, 9vw, 120px);
   pointer-events: none;
+  --x: 100%;
+}
+
+.ecg-lines {
+  position: absolute;
+  inset: 0;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+
+.ecg svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .ecg path {
@@ -419,9 +431,47 @@ ul {
   stroke-linejoin: round;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
-  opacity: 0.45;
-  /* One beat per 0.833 s, the same 72 a minute the counter runs at. */
-  animation: ecg-run 0.8333s linear infinite;
+}
+
+/* The faint line already drawn, with a small gap running just ahead of the dot. */
+.ecg-base {
+  opacity: 0.3;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000 var(--x),
+    transparent var(--x),
+    transparent calc(var(--x) + 2.5%),
+    #000 calc(var(--x) + 7%)
+  );
+  mask-image: linear-gradient(
+    90deg,
+    #000 var(--x),
+    transparent var(--x),
+    transparent calc(var(--x) + 2.5%),
+    #000 calc(var(--x) + 7%)
+  );
+}
+
+/* The bright stretch behind the dot, fading as it gets older. */
+.ecg-trail {
+  opacity: 0.9;
+  -webkit-mask-image: linear-gradient(90deg, transparent calc(var(--x) - 24%), #000 var(--x), transparent var(--x));
+  mask-image: linear-gradient(90deg, transparent calc(var(--x) - 24%), #000 var(--x), transparent var(--x));
+}
+
+.ecg-dot {
+  position: absolute;
+  left: 0;
+  top: 66.667%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--c) 18%, transparent),
+    0 0 12px 2px color-mix(in srgb, var(--c) 55%, transparent);
+  opacity: 0;
 }
 
 .beating {
@@ -1246,12 +1296,6 @@ ul {
   }
 }
 
-@keyframes ecg-run {
-  to {
-    transform: translateX(-200px);
-  }
-}
-
 @keyframes pulse {
   0%,
   100% {
@@ -1304,8 +1348,7 @@ ul {
   .orb,
   .margin-line,
   .plate-note,
-  .beating,
-  .ecg path {
+  .beating {
     animation: none;
   }
 }
