@@ -420,6 +420,14 @@ ul {
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
   opacity: 0.45;
+  /* One beat per 0.833 s, the same 72 a minute the counter runs at. */
+  animation: ecg-run 0.8333s linear infinite;
+}
+
+.beating {
+  display: inline-flex;
+  transform-origin: center;
+  animation: pulse 0.8333s ease-in-out infinite;
 }
 
 .hero-copy {
@@ -1238,6 +1246,12 @@ ul {
   }
 }
 
+@keyframes ecg-run {
+  to {
+    transform: translateX(-200px);
+  }
+}
+
 @keyframes pulse {
   0%,
   100% {
@@ -1289,7 +1303,9 @@ ul {
   .cert,
   .orb,
   .margin-line,
-  .plate-note {
+  .plate-note,
+  .beating,
+  .ecg path {
     animation: none;
   }
 }
