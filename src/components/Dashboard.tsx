@@ -216,7 +216,10 @@ export function Dashboard({ birth, onReset }: Props) {
     let best: { counter: BodyCounter; value: number; seconds: number; span: number } | null = null
     for (const c of SURPRISE_COUNTERS) {
       const seconds = (next[c.id] - values[c.id]) / c.ratePerSecond
-      if (!best || seconds < best.seconds) {
+      // Two counters can land on the same instant (10 blood laps and 100 thoughts
+      // line up every two hours). Float noise would then flip the winner on every
+      // frame, so a later counter must win by a clear margin.
+      if (!best || seconds < best.seconds - 0.05) {
         best = { counter: c, value: next[c.id], seconds, span: surpriseStep(c.ratePerSecond) / c.ratePerSecond }
       }
     }
