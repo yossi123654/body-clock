@@ -17,8 +17,4 @@ export const PASSAGES: Passage[] = [
     text: 'One verse says the earth and all that fills it belong to God. Another says the earth was given to people. Before a blessing, the first is true. After it, the second.',
     attribution: 'Babylonian Talmud, Berachot 35',
   },
-  {
-    text: 'He looked into the Torah and created the world.',
-    attribution: 'Midrash Bereshit Rabbah 1:1, c. 5th century',
-  },
 ]

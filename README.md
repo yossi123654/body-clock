@@ -62,7 +62,7 @@ Build for production with `npm run build`; the output is in `dist/`.
 - **Layer 1, the line.** One short neutral sentence under the hero count, changing every four
   minutes, never on a tick (`src/data/lines.ts`). No author, no emphasis. A margin note.
 - **Layer 2, the door.** A small text link at the very bottom, "Others have noticed this
-  before". It opens a plain overlay with four short passages and one-line attributions
+  before". It opens a plain overlay with three short passages and one-line attributions
   (`src/data/door.ts`). Nothing else. It does not animate and it does not push.
 
 ## Day and night
