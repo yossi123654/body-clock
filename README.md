@@ -8,6 +8,11 @@ blood laps completed, photons emitted, and more. When a counter crosses a round 
 app fires a celebration and a fact. It also predicts when your next big milestones will
 happen, like your two billionth heartbeat, and shows the ones that already passed unnoticed.
 
+**Live demo: [bodyclock.vercel.app](https://bodyclock.vercel.app)**
+
+Bodyclock is open source under the MIT licence, and contributions are welcome. See
+[Contributing](#contributing) below.
+
 Working title. Nothing is sent anywhere; the birth date lives in the browser.
 
 ## Design
@@ -87,3 +92,23 @@ counter resumes with a one-line caption for ten seconds.
 - Sync two people's heartbeats on two phones
 - Blink counter via the front camera
 - Phone app wrapper with Capacitor
+
+## Contributing
+
+Ideas, bug reports and pull requests are all welcome.
+
+1. Open an issue first for anything bigger than a small fix, so we can agree on the direction.
+2. Fork the repository and create a branch from `master`.
+3. Run `npm install`, then `npm run dev` to work on it locally.
+4. Before opening a pull request, make sure `npm run build` and `npm run lint` both pass.
+5. Open the pull request against `master` and describe what changed and why.
+
+A few things keep the app feeling like itself: light theme only, the breath orb is the only
+thing that moves besides the numbers, the app never lectures, and nothing leaves the browser.
+New counters need a credible source for their rate.
+
+Every push to `master` deploys to the live demo.
+
+## Licence
+
+[MIT](LICENSE). Use it, change it, share it.
