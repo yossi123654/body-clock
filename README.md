@@ -33,7 +33,7 @@ Working title. Nothing is sent anywhere; the birth date lives in the browser.
 
 Light, luminous and quiet. A warm white page with soft colour washes, rounded frosted tiles
 tinted by each counter's colour, Fraunces in a light weight for the numerals and Inter for the
-rest. The hero carries the heartbeat count over a still heartbeat trace, with a ring counting
+rest. The hero carries the heartbeat count over a heartbeat trace that scrolls at your pulse, beside a small beating heart, with a ring counting
 down to the next surprise. The breaths tile holds a slowly breathing orb. Smaller tiles show a
 bar toward their next round number. At night the page turns to a lamp-lit sand tone.
 
@@ -62,7 +62,7 @@ Build for production with `npm run build`; the output is in `dist/`.
 - **Layer 1, the line.** One short neutral sentence under the hero count, changing every four
   minutes, never on a tick (`src/data/lines.ts`). No author, no emphasis. A margin note.
 - **Layer 2, the door.** A small text link at the very bottom, "Others have noticed this
-  before". It opens a plain overlay with four short passages and one-line attributions
+  before". It opens a plain overlay with three short passages and one-line attributions
   (`src/data/door.ts`). Nothing else. It does not animate and it does not push.
 
 ## Day and night
@@ -83,8 +83,8 @@ Build for production with `npm run build`; the output is in `dist/`.
 
 ## Breath
 
-The breaths plate is the only thing on the page that moves besides the numbers: a slow rise
-and fall on an eight second cycle. "Hold your breath" freezes the breaths counter and starts a
+The breaths plate holds an orb with a slow rise and fall on an eight second cycle. Only it,
+the beating heart and the heartbeat trace move, besides the numbers. "Hold your breath" freezes the breaths counter and starts a
 thin timer while the heartbeat count keeps going. Tap again, or wait ninety seconds, and the
 counter resumes with a one-line caption for ten seconds.
 
@@ -117,8 +117,8 @@ Ideas, bug reports and pull requests are all welcome.
 4. Before opening a pull request, make sure `npm run build` and `npm run lint` both pass.
 5. Open the pull request against `master` and describe what changed and why.
 
-A few things keep the app feeling like itself: light theme only, the breath orb is the only
-thing that moves besides the numbers, the app never lectures, and nothing leaves the browser.
+A few things keep the app feeling like itself: light theme only, motion is limited to the
+breath orb, the beating heart and the heartbeat trace, the app never lectures, and nothing leaves the browser.
 New counters need a credible source for their rate.
 
 Every push to `master` deploys to the live demo.

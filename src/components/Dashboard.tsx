@@ -63,9 +63,11 @@ const HOLD_MAX_MS = 90_000
 const NOTE_MS = 10_000
 const HOLD_NOTE = 'Your heart did not stop. You did not ask it to keep going.'
 
-// A static heartbeat trace across the foot of the hero.
+// A heartbeat trace across the foot of the hero. Each beat is 200 units wide and
+// six fit the view. A seventh sits off the right edge so the trace can slide left
+// by exactly one beat and loop without a seam.
 const BEAT = 'h70 l10 -8 l10 8 h15 l8 12 l12 -70 l12 86 l8 -28 h20 q10 -14 20 0 h15'
-const ECG = `M0 80 ${Array(6).fill(BEAT).join(' ')}`
+const ECG = `M0 80 ${Array(7).fill(BEAT).join(' ')}`
 
 const easeOut = (t: number) => 1 - (1 - t) ** 3
 
@@ -378,7 +380,9 @@ export function Dashboard({ birth, onReset }: Props) {
           <p className="kicker">Since {formatDateTime(birth)}</p>
           <p className="hero-num">{formatInt(heroValue)}</p>
           <p className="hero-label">
-            <Icon id="heartbeats" size={22} />
+            <span className="beating">
+              <Icon id="heartbeats" size={22} />
+            </span>
             heartbeats, and counting
           </p>
           {!night && (
