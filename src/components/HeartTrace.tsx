@@ -8,7 +8,7 @@ const HEIGHT = 120
 const PATH = `M0 80 ${Array(BEATS).fill(BEAT).join(' ')}`
 
 /** Seconds for the dot to cross the whole trace, like a slow monitor sweep. */
-const SWEEP_SECONDS = 12
+const SWEEP_SECONDS = 8
 
 // The same beat as straight segments, so the dot can find its height at any x.
 const POINTS: [number, number][] = [
