@@ -17,6 +17,18 @@ Bodyclock is open source under the MIT licence, and contributions are welcome. S
 
 Working title. Nothing is sent anywhere; the birth date lives in the browser.
 
+## Screenshots
+
+![The day view: a live heartbeat count with a countdown to the next surprise](docs/screenshots/day.jpg)
+
+| The other counters | A surprise moment |
+| --- | --- |
+| ![Tiles for skin cells, blood laps, photons, thoughts and more](docs/screenshots/counters.jpg) | ![A celebration card when a counter crosses a round number](docs/screenshots/surprise.jpg) |
+
+| Night | Phone |
+| --- | --- |
+| ![The quieter night view in warm sand tones](docs/screenshots/night.jpg) | <img src="docs/screenshots/phone.jpg" alt="The day view on a phone" width="260"> |
+
 ## Design
 
 Light, luminous and quiet. A warm white page with soft colour washes, rounded frosted tiles
